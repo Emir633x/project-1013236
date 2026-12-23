@@ -6,7 +6,16 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    {% if session.get("user_id") %}
+    <h1>Welcome, {{ session["username"] }}!</h1>
+    <form action="/logout" method="post">
+    <button type="submit">Logout</button>
+</form>
+{% else %}
     <h1>Welcome to Hangman!</h1>
+    <a href="/login">Login</a>
+    <a href="/register">Register</a>
+{% endif %}
     <p>Guess the word and win the game!</p>
     <button>Play Game</button>
 </body>
