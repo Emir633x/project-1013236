@@ -1,11 +1,28 @@
 from flask import Flask, render_template, request, redirect, session, flash, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
-from helpers import get_db
+from helpers import get_db, get_random_word
 import sqlite3
 import secrets
+from helpers import get_db, get_random_word, hide_word, save_game
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = secrets.token_hex(32)
+
+
+def hide_word(word, guessed_letters):
+    guessed_letters = set(guessed_letters)
+    display_word = "".join(
+        letter if letter.upper() in guessed_letters else "_"
+        for letter in word
+    )
+    return render_template(
+        "game.html",
+        word=display_word,
+        guessed_letters=sorted(guessed_letters),
+        attempts=session.get("attempts", 6)
+    )
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -77,3 +94,73 @@ def login():
 def logout():
     session.clear()
     return redirect("/")
+@app.route("/difficulty")
+def difficulty():
+    if "user_id" not in session:
+        return redirect("/login")
+
+    return render_template("difficulty.html")
+@app.route("/game", methods=["POST"])
+def game():
+    if "user_id" not in session:
+        return redirect("/login")
+
+    difficulty = request.form.get("difficulty")
+
+    if difficulty not in ["easy", "medium", "hard"]:
+        return "Invalid difficulty", 400
+
+    word = get_random_word(difficulty)
+
+    if word is None:
+        return "No words available", 400
+
+    session["word_id"] = word["id"]
+    session["guessed_letters"] = []
+    session["attempts"] = 6
+
+    return hide_word(word["word"], [])
+@app.route("/guess", methods=["POST"])
+def guess():
+    if "user_id" not in session:
+        return redirect("/login")
+
+    if "word_id" not in session:
+        return redirect("/difficulty")
+
+    letter = request.form.get("letter", "").strip().upper()
+
+    if len(letter) != 1 or not letter.isascii() or not letter.isalpha():
+        return "Please enter a single letter (A-Z)", 400
+
+    db = get_db()
+
+    word = db.execute(
+        "SELECT * FROM words WHERE id = ?",
+        (session["word_id"],)
+    ).fetchone()
+    db.close()
+
+    if word is None:
+        return redirect("/difficulty")
+
+    guessed_letters = set(session.get("guessed_letters", []))
+
+    if letter not in guessed_letters:
+        guessed_letters.add(letter)
+        session["guessed_letters"] = sorted(guessed_letters)
+
+        if letter not in word["word"].upper():
+            session["attempts"] = max(0, session.get("attempts", 6) - 1)
+    if all(letter in guessed_letters for letter in word["word"].upper()):
+        save_game(session["user_id"], session["word_id"], "win")
+        session.pop("word_id", None)
+        return "Congratulations! You won!"
+
+    if session["attempts"] <= 0:
+        save_game(session["user_id"], session["word_id"], "loss")
+        session.pop("word_id", None)
+        return f"Game Over! The word was: {word['word']}"
+
+    return hide_word(word["word"], guessed_letters)
+
