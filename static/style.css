@@ -27,7 +27,7 @@ button {
 button:hover {
     background-color: #16a34a;
 }
-h2 {
+.game-word {
     font-size: 36px;
     letter-spacing: 12px;
 }

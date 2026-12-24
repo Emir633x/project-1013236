@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Statistics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>My Statistics</h1>
+
+    <h2>{{ session["username"] }}</h2>
+
+    <p>Total Games: {{ total }}</p>
+
+    <p>Wins: {{ wins }}</p>
+
+    <p>Losses: {{ losses }}</p>
+
+    <p>Win Rate: {{ win_rate }}%</p>
+
+    <a href="/">Back to Home</a>
+
+</body>
+</html>

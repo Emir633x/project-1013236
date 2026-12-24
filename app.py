@@ -163,4 +163,35 @@ def guess():
         return f"Game Over! The word was: {word['word']}"
 
     return hide_word(word["word"], guessed_letters)
+@app.route("/statistics")
+def statistics():
+    if "user_id" not in session:
+        return redirect("/login")
+
+    db = get_db()
+
+    stats = db.execute("""
+        SELECT COUNT(*) AS total,
+               COUNT(CASE WHEN result = 'win' THEN 1 END) AS wins,
+               COUNT(CASE WHEN result = 'loss' THEN 1 END) AS losses
+        FROM games
+        WHERE user_id = ?
+    """, (session["user_id"],)).fetchone()
+
+    db.close()
+
+    total = stats["total"]
+    wins = stats["wins"]
+    losses = stats["losses"]
+
+    if total > 0:
+        win_rate = round((wins / total) * 100, 2)
+    else:
+        win_rate = 0
+
+    return render_template("statistics.html",
+                           total=total,
+                           wins=wins,
+                           losses=losses,
+                           win_rate=win_rate)
 
