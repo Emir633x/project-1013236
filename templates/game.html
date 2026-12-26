@@ -1,19 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Hangman Game</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
+{% extends "layout.html" %}
+
+{% block title %}Hangman Game{% endblock %}
+
+{% block content %}
 
     <h1>Hangman</h1>
+    <canvas id="hangman" width="250" height="250"
+        data-attempts="{{ attempts }}">
+</canvas>
 
   <h2 class="game word">{{ word }}</h2>
 
     <p>Remaining attempts: {{ attempts }}</p>
 
     <p>Guessed letters: {{ guessed_letters | join(", ") }}</p>
+
+   {% if message %}
+
+    <h2>{{ message }}</h2>
+
+    <form action="/difficulty" method="get">
+        <button type="submit">Play Again</button>
+    </form>
+
+    <form action="/" method="get">
+        <button type="submit">Home</button>
+    </form>
+
+{% else %}
 
     <form action="/guess" method="post">
 
@@ -24,5 +38,7 @@
 
     </form>
 
-</body>
-</html>
+{% endif %}
+<script src="{{ url_for('static', filename='game.js') }}"></script>
+
+{% endblock %}

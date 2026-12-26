@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Word Management</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
+{% extends "layout.html" %}
+
+{% block title %}Word Management{% endblock %}
+
+{% block content %}
 
     <h1>Word Management</h1>
     <form action="/add_word" method="post">
@@ -62,5 +59,4 @@
 
     <a href="/">Back to Home</a>
 
-</body>
-</html>
+{% endblock %}

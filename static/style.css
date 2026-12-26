@@ -3,7 +3,7 @@ body {
     color: white;
     font-family: Arial, sans-serif;
     text-align: center;
-    margin-top: 150px;
+    margin: 0;
 }
 
 h1 {
@@ -50,4 +50,71 @@ th {
 a {
     color: white;
     font-size: 18px;
+}
+form {
+    margin: 12px 0;
+}
+nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    background-color: #0f172a;
+    padding: 15px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #22c55e;
+}
+
+nav form {
+    margin: 0;
+}
+
+main {
+    padding: 30px;
+}
+@media (max-width: 768px) {
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
+    input, select, button {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    canvas {
+        max-width: 100%;
+        height: auto;
+    }
+}
+@media (max-width: 768px) {
+    button {
+        margin: 5px;
+    }
 }

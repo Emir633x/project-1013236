@@ -3,9 +3,11 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from helpers import get_db, get_random_word
 import sqlite3
 import secrets
-from helpers import get_db, get_random_word, hide_word, save_game
+from helpers import get_db, get_random_word, hide_word, save_game, bubble_sort 
+from helpers import init_db
 
 app = Flask(__name__)
+init_db()
 app.config["SECRET_KEY"] = secrets.token_hex(32)
 
 
@@ -155,12 +157,24 @@ def guess():
     if all(letter in guessed_letters for letter in word["word"].upper()):
         save_game(session["user_id"], session["word_id"], "win")
         session.pop("word_id", None)
-        return "Congratulations! You won!"
+        return render_template(
+            "game.html",
+            word=word["word"].upper(),
+            attempts=session["attempts"],
+            guessed_letters=guessed_letters,
+            message="Congratulations! You won!"
+        )
 
     if session["attempts"] <= 0:
         save_game(session["user_id"], session["word_id"], "loss")
         session.pop("word_id", None)
-        return f"Game Over! The word was: {word['word']}"
+        return render_template(
+            "game.html",
+            word=word["word"].upper(),
+            attempts=0,
+            guessed_letters=guessed_letters,
+            message="Game Over! You lost!"
+        )
 
     return hide_word(word["word"], guessed_letters)
 @app.route("/statistics")
@@ -290,3 +304,24 @@ def delete_word(word_id):
         db.close()
 
     return redirect("/words")
+@app.route("/leaderboard")
+def leaderboard():
+    if "user_id" not in session:
+        return redirect("/login")
+
+    db = get_db()
+
+    players = db.execute("""
+        SELECT users.username,
+               COUNT(games.id) AS wins
+        FROM users
+        LEFT JOIN games ON users.id = games.user_id
+        AND games.result = 'win'
+        GROUP BY users.id, users.username
+    """).fetchall()
+
+    db.close()
+
+    players = bubble_sort(players)
+
+    return render_template("leaderboard.html", players=players)

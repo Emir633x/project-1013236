@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Statistics</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
+{% extends "layout.html" %}
+
+{% block title %}Statistics{% endblock %}
+
+{% block content %}
 
     <h1>My Statistics</h1>
 
@@ -21,5 +18,4 @@
 
     <a href="/">Back to Home</a>
 
-</body>
-</html>
+{% endblock %}

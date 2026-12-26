@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Hangman{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav>
+        <a href="/">Home</a>
+
+        {% if session.get("user_id") %}
+
+            <a href="/difficulty">Play Game</a>
+            <a href="/statistics">Statistics</a>
+            <a href="/leaderboard">Leaderboard</a>
+            <a href="/words">Words</a>
+
+            <form action="/logout" method="post">
+                <button type="submit">Logout</button>
+            </form>
+
+        {% else %}
+
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+
+        {% endif %}
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+</html>

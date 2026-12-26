@@ -1,0 +1,16 @@
+INSERT INTO words (word, difficulty) VALUES
+('cat', 'easy'),
+('dog', 'easy'),
+('sun', 'easy'),
+('book', 'easy'),
+('fish', 'easy'),
+('apple', 'medium'),
+('house', 'medium'),
+('water', 'medium'),
+('school', 'medium'),
+('garden', 'medium'),
+('computer', 'hard'),
+('programming', 'hard'),
+('technology', 'hard'),
+('university', 'hard'),
+('algorithm', 'hard');
