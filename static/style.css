@@ -31,3 +31,23 @@ button:hover {
     font-size: 36px;
     letter-spacing: 12px;
 }
+table {
+    margin: 30px auto;
+    border-collapse: collapse;
+    width: 60%;
+}
+
+th, td {
+    border: 1px solid white;
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background-color: #16a34a;
+}
+
+a {
+    color: white;
+    font-size: 18px;
+}

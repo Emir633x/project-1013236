@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Word Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Word Management</h1>
+    <form action="/add_word" method="post">
+
+    <input type="text" name="word"
+           placeholder="Enter a word" required>
+
+    <select name="difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+    </select>
+
+    <button type="submit">Add Word</button>
+
+</form>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Word</th>
+            <th>Difficulty</th>
+            <th>Update</th>
+            <th>Delete</th>
+        </tr>
+
+        {% for word in words %}
+        <tr>
+            <td>{{ word["id"] }}</td>
+            <td>{{ word["word"] }}</td>
+            <td>{{ word["difficulty"] }}</td>
+            <td>
+                <form action="/edit_word/{{ word['id'] }}" method="post">
+                    <input type="text" name="word" value="{{ word['word'] }}" required>
+                    <select name="difficulty">
+                        <option value="easy" {% if word['difficulty'] == 'easy' %}selected{% endif %}>Easy</option>
+                        <option value="medium" {% if word['difficulty'] == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="hard" {% if word['difficulty'] == 'hard' %}selected{% endif %}>Hard</option>
+                    </select>
+                    <button type="submit">Update</button>
+                </form>
+            </td>
+<td>
+    <form action="/delete_word/{{ word['id'] }}" method="post"
+          onsubmit="return confirm('Are you sure?')">
+
+        <button type="submit">Delete</button>
+
+    </form>
+</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <a href="/">Back to Home</a>
+
+</body>
+</html>

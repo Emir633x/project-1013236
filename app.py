@@ -194,4 +194,99 @@ def statistics():
                            wins=wins,
                            losses=losses,
                            win_rate=win_rate)
+@app.route("/words")
+def words():
+    if "user_id" not in session:
+        return redirect("/login")
 
+    db = get_db()
+
+    words = db.execute(
+        "SELECT * FROM words ORDER BY id"
+    ).fetchall()
+
+    db.close()
+
+    return render_template("words.html", words=words)
+
+@app.route("/add_word", methods=["POST"])
+def add_word():
+    if "user_id" not in session:
+        return redirect("/login")
+
+    word = request.form.get("word", "").strip().lower()
+    difficulty = request.form.get("difficulty")
+
+    if not word.isascii() or not word.isalpha():
+        return "Invalid word", 400
+
+    if difficulty not in ["easy", "medium", "hard"]:
+        return "Invalid difficulty", 400
+
+    db = get_db()
+
+    try:
+        db.execute(
+            "INSERT INTO words (word, difficulty) VALUES (?, ?)",
+            (word, difficulty)
+        )
+        db.commit()
+
+    except sqlite3.IntegrityError:
+        return "Word already exists", 400
+
+    finally:
+        db.close()
+
+    return redirect("/words")
+@app.route("/edit_word/<int:word_id>", methods=["POST"])
+def edit_word(word_id):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    word = request.form.get("word", "").strip().lower()
+    difficulty = request.form.get("difficulty")
+
+    if not word.isascii() or not word.isalpha():
+        return "Invalid word", 400
+
+    if difficulty not in ["easy", "medium", "hard"]:
+        return "Invalid difficulty", 400
+
+    db = get_db()
+
+    try:
+        db.execute(
+            "UPDATE words SET word = ?, difficulty = ? WHERE id = ?",
+            (word, difficulty, word_id)
+        )
+        db.commit()
+
+    except sqlite3.IntegrityError:
+        return "Word already exists", 400
+
+    finally:
+        db.close()
+
+    return redirect("/words")
+@app.route("/delete_word/<int:word_id>", methods=["POST"])
+def delete_word(word_id):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    db = get_db()
+
+    try:
+        db.execute(
+            "DELETE FROM words WHERE id = ?",
+            (word_id,)
+        )
+        db.commit()
+
+    except sqlite3.IntegrityError:
+        return "This word is used in game history.", 400
+
+    finally:
+        db.close()
+
+    return redirect("/words")
