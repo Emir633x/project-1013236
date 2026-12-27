@@ -40,4 +40,4 @@ I included three difficulty levels because they are common in games and allow pl
 
 ## Demo Video
 
-Video link: Coming soon
+Video link: https://youtu.be/3RgHtIbwF_E
